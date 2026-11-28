@@ -71,6 +71,8 @@ const zig017Sidebar = [
         items: [
           { text: "Couchbase", link: "/couchbase" },
           { text: "ArangoDB", link: "/arangodb" },
+          { text: "Cassandra", link: "/cassandra" },
+          { text: "MongoDB", link: "/mongodb" },
         ],
       },
       {
@@ -130,13 +132,6 @@ const zig017Sidebar = [
       { text: "Supabase", link: "/supabase" },
       { text: "Auto CRUD", link: "/auto-crud" },
       { text: "Rate Limiter", link: "/rate-limiter" },
-    ],
-  },
-  {
-    text: "Experimental",
-    items: [
-      { text: "Cassandra", link: "/cassandra" },
-      { text: "MongoDB", link: "/mongodb" },
       { text: "OpenTelemetry", link: "/experimental" },
     ],
   },

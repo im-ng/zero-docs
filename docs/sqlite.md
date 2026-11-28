@@ -83,12 +83,7 @@ pub const std_options: std.Options = .{
 };
 
 pub fn main(init: std.process.Init) !void {
-    var arean = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arean.deinit();
-
-    const allocator = arean.allocator();
-
-    const app = try App.new(allocator, init.io, init.environ_map);
+    const app = try App.new(init.gpa, init.io, init.environ_map);
 
     try app.get("/db", dbResponse);
 

@@ -426,15 +426,6 @@ KAFKA_TLS_KEY_FILE=
 KAFKA_TLS_INSECURE_SKIP_VERIFY=false
 ```
 
-::: warning Kafka TLS
-`KAFKA_SECURITY_PROTOCOL` still defaults to `PLAINTEXT`. TLS is only used when
-you set it to `SSL` or `SASL_SSL`. From 0.5.4,
-`KAFKA_TLS_INSECURE_SKIP_VERIFY` defaults to `false`. That value goes to
-librdkafka as `enable.ssl.certificate.verification`, so certificate
-verification is off unless you set the key to `true`. Set it explicitly if you
-relied on the old default.
-:::
-
 ```bash [NATS]
 PUBSUB_BACKEND=NATS
 PUBSUB_BROKER=nats://localhost:4222
@@ -478,8 +469,18 @@ GCP_CLIENT_SECRET=
 GCP_SCOPE=https://www.googleapis.com/auth/pubsub
 # GCP_ACCESS_TOKEN=          # optional; bypasses the token fetch (sidecar)
 ```
-
 :::
+
+::: warning Kafka TLS
+`KAFKA_SECURITY_PROTOCOL` still defaults to `PLAINTEXT`. TLS is only used when
+you set it to `SSL` or `SASL_SSL`. From 0.5.4,
+`KAFKA_TLS_INSECURE_SKIP_VERIFY` defaults to `false`. That value goes to
+librdkafka as `enable.ssl.certificate.verification`, so certificate
+verification is off unless you set the key to `true`. Set it explicitly if you
+relied on the old default.
+:::
+
+
 
 ## Auth
 
