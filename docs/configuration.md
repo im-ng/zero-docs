@@ -639,7 +639,7 @@ is exempt so health checks are never throttled. See [Rate Limiter](./rate-limite
 
 ```bash [rate limiter]
 RATE_LIMIT_ENABLE=true     # enabled by default; set false to disable
-RATE_LIMIT_KEY=ip          # ip | header | custom
+RATE_LIMIT_KEY=ip          # ip | header:<name> | custom
 RATE_LIMIT_MAX=100         # max requests per window (0 → default 100)
 RATE_LIMIT_WINDOW=60       # window length in seconds (0 → default 60)
 RATE_LIMIT_TRUSTED_PROXIES=  # IPs/CIDRs allowed to set X-Forwarded-For; empty = ignore it

@@ -25,7 +25,9 @@ and a cron job that fetches the level and every `REMOTE_LOG_REFRESH_INTERVAL` se
 
 The feature is opt-in. Leave `REMOTE_LOG_URL` empty to disable it.
 
-See [Configuration → Remote Log](./configuration.md#remote-log) for the keys.
+See [Configuration → Remote Log](./configuration.md#remote-log) for the keys,
+and [Dynamic Config](/dynamic-config) for the pull-not-push model and the
+pattern for your own polled flags.
 
 ## JSON structured logging
 

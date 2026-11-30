@@ -6,13 +6,16 @@ These commands run against the `zero` repository, not your application.
 
 Use them when you contribute to or validate a build of the framework.
 
-| Layer             | Command                      | Tests | Source                                |
-| ----------------- | ---------------------------- | ----- | ------------------------------------- |
-| Unit              | `zig build test`             | 139   | inline `test` blocks across `src/`    |
-| Integration       | `zig build test-integration` | 2     | `src/datasource/integration_test.zig` |
-| Memory validation | `zig build test-validation`  | 3     | `src/validation/memory_test.zig`      |
-| Cover coverage    | `zig build -Dcoverage test`  | --    | kcov report                           |
-| Benchmark         | `zig build bench`            | --    | Benchmark results                     |
+| Layer             | Command                      | Tests | Source                                        |
+| ----------------- | ---------------------------- | ----- | --------------------------------------------- |
+| Unit              | `zig build test`             | 191   | inline `test` blocks across `src/`            |
+| Integration       | `zig build test-integration` | 153   | `src/tests_integration.zig` and backend tests |
+| Memory validation | `zig build test-validation`  | 3     | `src/validation/memory_test.zig`              |
+| Coverage          | `zig build -Dcoverage test`  | --    | kcov report                                   |
+| Benchmark         | `zig build bench`            | --    | Benchmark results                             |
+
+Counts are the 0.5.3 release baseline; see [Release Notes](/release-notes). They
+move as tests are added — the table is a reference point, not a CI gate.
 
 ## Test layers
 
@@ -20,7 +23,8 @@ Use them when you contribute to or validate a build of the framework.
 
 `zig build test` builds `src/tests.zig` (the test root) and runs every inline `test` block across the source tree.
 
-On `main` the suite compiles and runs. The counts in the table come from the 0.5.3 baseline. The Zig 0.17 line adds more tests and runs `test-validation` in CI.
+On `main` the suite compiles and runs. The Zig 0.17 line adds tests on top of the
+0.5.3 baseline and runs `test-validation` in CI.
 
 ```bash
 zig build test
@@ -30,7 +34,8 @@ zig build test
 
 `zig build test-integration` exercises the real datasource path against `SQLite :memory:` and, when configured, Postgres.
 
-It runs 2 tests rooted at `src/tests_integration.zig`.
+It runs 153 tests rooted at `src/tests_integration.zig`, including the
+FakeServer-backed suites for search, cloud pub/sub and time-series backends.
 
 These tests need a native driver, so they run as a separate step and are excluded from the kcov coverage run.
 
@@ -50,7 +55,8 @@ zig build test-validation
 
 ### Coverage
 
-`zig build -Dcoverage test` runs the unit tests under **kcov** and writes an HTML report to `zig-out/kcov/`. Coverage is measured at **87.91%**.
+`zig build -Dcoverage test` runs the unit tests under **kcov** and writes an HTML
+report to `zig-out/kcov/`. The 0.5.3 baseline measured **88.92%** coverage.
 
 ```bash
 zig build -Dcoverage test

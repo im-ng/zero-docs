@@ -61,10 +61,12 @@ headers and the outbound HTTP client, so a single id flows across services and b
 
 ::: warning Message slices
 From 0.5.4 the per-message arena is freed as soon as the hook returns. Copy
-`m.payload` or `m.subject` if you need them after that point. A slice kept past
-the handler now points at freed memory. Private plugins also need updating: the
-`publish` vtable method gained a `key: ?[]const u8` argument. Use
-`PublishWithKey(subject, payload, key)` to send a key.
+`m.payload` or `m.subject` if you need them after that point. 
+
+A slice kept past the handler now points at freed memory. Private plugins also 
+need updating: the `publish` vtable method gained a `key: ?[]const u8` argument. 
+
+Use `PublishWithKey(subject, payload, key)` to send a key.
 :::
 
 Redis shares one connection with the KV store and the rate limiter. If that

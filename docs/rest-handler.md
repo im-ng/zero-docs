@@ -38,7 +38,7 @@ We'll connect to a database and pull up the container we need as follows:
     postgres:17-alpine3.21
 ```
 
-```bash [postgres tls iamge]
+```bash [postgres tls image]
 FROM postgres:17-alpine3.21
 
 # Copy certificates into the image

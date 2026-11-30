@@ -247,3 +247,71 @@ html.is-home .foot-brand .dot {
 .zt-totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .zt-totop:hover { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
 .zt-totop svg { width: 20px; height: 20px; }
+
+/* ---------- Mermaid diagrams ----------
+   Larger type comes from the mermaid config; here we keep wide diagrams
+   scrollable and let a click open a full-screen, scaled-up copy. */
+.mermaid {
+  margin: 20px 0;
+  padding: 12px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+  cursor: zoom-in;
+}
+.mermaid svg {
+  display: block;
+  max-width: none !important;
+  margin: 0 auto;
+}
+.mermaid:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.z-mermaid-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 48px 24px;
+  background: rgba(16, 14, 11, 0.92);
+}
+.z-mermaid-zoom-canvas {
+  width: 100%;
+  max-width: 1800px;
+}
+.z-mermaid-zoom-canvas svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+.z-mermaid-zoom-close {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 201;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(243, 234, 215, 0.4);
+  border-radius: 10px;
+  background: rgba(16, 14, 11, 0.85);
+  color: #f3ead7;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.z-mermaid-zoom-close:hover {
+  border-color: #d98324;
+  color: #d98324;
+}

@@ -4,9 +4,7 @@ import { ImgComparisonSlider } from '@img-comparison-slider/vue';
 
 # Http Service
 
-We use a microservice architecture. Our app serves requests from others and also calls other services.
-
-With that in mind, `zero` gives you a built-in way to register and talk to external services, much like making a database call.
+We use a microservice architecture. Our app serves requests for others and also needs to request other services. With that in mind, `zero` gives you a built-in way to register and talk to external services, much like making a database call.
 
 ## What is supported?
 
@@ -136,7 +134,12 @@ _Assume you already run the `zero-basic` app on HTTP port `8080` to serve the re
 
 ## Outbound Authentication
 
-Attach credentials to every request a service sends by passing `opts.auth` to `addHttpService`. Three modes are supported: `basic`, `apiKey`, and `oauth`. For OAuth, `zero` fetches and caches the bearer token and refreshes it before it expires, so you don't manage tokens yourself.
+Attach credentials to every request a service sends by passing `opts.auth` to `addHttpService`. 
+
+Three modes are supported: `basic`, `apiKey`, and `oauth`. 
+
+For OAuth, `zero` fetches and caches the bearer token and refreshes 
+it before it expires, so you don't manage tokens yourself.
 
 ```zig [main.zig]
 const zeroClient = zero.service.client;
@@ -176,7 +179,9 @@ try app.addHttpService("auth-service", "http://localhost:8080", .{
 
 ## Circuit Breaker
 
-A circuit breaker fails fast when a downstream service is unhealthy, instead of piling up timed-out calls. It opens after `failure_threshold` consecutive failures. It stays open for `cooldown_ms`, then allows `half_open_trials` probe requests before closing again. While open, calls return `error.CircuitOpen`.
+A circuit breaker fails fast when a downstream service is unhealthy, instead of piling up timed-out calls. 
+
+It opens after `failure_threshold` consecutive failures. It stays open for `cooldown_ms`, then allows `half_open_trials` probe requests before closing again. While open, calls return `error.CircuitOpen`.
 
 ```zig [main.zig]
 try app.addHttpService("flaky", "http://flaky.internal", .{
@@ -192,7 +197,10 @@ Defaults: `failure_threshold = 5`, `cooldown_ms = 30000`, `half_open_trials = 1`
 
 ## Rate Limiting (per service)
 
-Each registered service can use a fixed-window limiter for its outbound calls. When `limit` requests happen within `window_ms`, further calls return `error.RateLimited` (surfaced as `ClientError.RateLimited`) without reaching the network.
+Each registered service can use a fixed-window limiter for its outbound calls. 
+
+When `limit` requests happen within `window_ms`, further calls return `error.RateLimited` 
+(surfaced as `ClientError.RateLimited`) without reaching the network.
 
 ```zig [main.zig]
 try app.addHttpService("downstream", "http://downstream.internal", .{
@@ -207,7 +215,9 @@ try app.addHttpService("downstream", "http://downstream.internal", .{
 
 ## Resilience: timeouts & retries
 
-Outbound calls can be hardened with a request deadline and automatic retries. Pass `opts.timeout_ms`, `opts.max_retries`, and `opts.retry_base_ms`:
+Outbound calls can be hardened with a request deadline and automatic retries. 
+
+Pass `opts.timeout_ms`, `opts.max_retries`, and `opts.retry_base_ms`:
 
 ```zig [main.zig]
 try app.addHttpService("downstream", "http://downstream.internal", .{
@@ -224,7 +234,11 @@ try app.addHttpService("downstream", "http://downstream.internal", .{
 
 ### OAuth token-endpoint circuit breaker
 
-The OAuth token endpoint has its own circuit breaker. If it is open or a refresh fails, `zero` falls back to the last cached token, even if it's stale, rather than failing every call. This keeps downstream calls working in a degraded state while the token provider is unhealthy.
+The OAuth token endpoint has its own circuit breaker. 
+
+If it is open or a refresh fails, `zero` falls back to the last cached token, even if it's stale, rather than failing every call. 
+
+This keeps downstream calls working in a degraded state while the token provider is unhealthy.
 
 When a service breaker or the token breaker trips, `zero` increments the `app_circuit_open_total` metric (label = service name).
 
@@ -270,6 +284,6 @@ SERVICE_AUTH_SERVICE_RATE_LIMIT_WINDOW_MS=60000
 try app.addHttpService("auth-service", "http://localhost:8080", .{});
 ```
 
-## Limitations
+## Leaks
 
-We see memory leaks when we access an external service URL over https with compression enabled. Work is in progress to fix this.
+Leaks were addressed for both https and http outbound calls.

@@ -339,10 +339,59 @@ resources:
     memory: 128Mi
 ```
 
+## Service discovery
+
+`zero` has no built-in service registry. Inside Kubernetes you get discovery for
+free from cluster DNS, so you usually don't need Consul/etcd.
+
+### Cluster DNS + `addHttpService` (most common)
+
+Kubernetes publishes every `Service` as `<name>.<namespace>.svc.cluster.local`.
+`addHttpService` resolves hostnames at connect time, so pointing an outbound
+service at that name is enough:
+
+```zig
+app.addHttpService("orders", "http://orders.sales.svc.cluster.local:8080", .{});
+```
+
+Configure, don't hardcode, via `SERVICE_<NAME>_*`. `SERVICE_ORDERS_BASE_URL` is
+read by `zero`'s client-from-env resolution and overrides the address passed to
+`addHttpService`, so the same image runs in dev and in the cluster:
+
+```bash
+SERVICE_ORDERS_BASE_URL=http://orders.sales.svc.cluster.local:8080
+SERVICE_ORDERS_AUTH_MODE=ApiKey
+SERVICE_ORDERS_API_KEY=*****
+```
+
+### Pod-level discovery (headless Service)
+
+For sharding or leader election, use a headless `Service` (`clusterIP: None`):
+its DNS name returns pod IPs directly. Resolve the records with `std.Io.net` and
+register one client per pod via `addHttpService("<name>-<pod>", url, opts)`.
+
+### External registry (when you actually need it)
+
+Reach for Consul/etcd/Nacos only when services live outside the cluster, you
+need health-weighted client-side balancing that a Kubernetes Service doesn't
+give you, or discovery that changes faster than DNS TTLs. Run the registry
+client in `onStartup`, resolve endpoints, then call `addHttpService` per
+instance. The `SERVICE_*` env model still supplies auth and circuit-breaker
+settings; only the base URL comes from the registry. See
+[Http Service](/http-service).
+
+::: tip Checklist
+- Service FQDN reachable from the pod (drop the suffix in the same namespace).
+- `SERVICE_*_BASE_URL` set per environment; no literal cluster names in code.
+- Circuit breaker on (`SERVICE_*_CB_FAILURE_THRESHOLD`) so a bad backend trips
+  fast instead of hanging the caller.
+- Readiness probe healthy before traffic — `zero` serves `/.well-known/health`.
+:::
+
 ## Zero config reference
 
 All keys exposed through the chart's `env` and `configMap` mirror the framework's
-[`config.md`](https://github.com/im-ng/zero/tree/main/docs/CONFIG_REFERENCE.md):
+[Configuration](/configuration):
 
 - Logging:
   - `LOG_FORMAT` (`text`/`json`)
