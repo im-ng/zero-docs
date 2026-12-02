@@ -1,7 +1,8 @@
 # Zero CLI
 
 The `zero` framework ships a small CLI for project tasks like scaffolding
-migrations. Build it from your app (or a framework checkout) with:
+migrations. Prefer a prebuilt binary? See [Installation](/installation).
+Otherwise build it from your app (or a framework checkout):
 
 ```bash
 zig build zero --prefix=/usr/local/bin

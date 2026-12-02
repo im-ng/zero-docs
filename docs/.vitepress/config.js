@@ -43,6 +43,7 @@ const zig017Sidebar = [
     {
       text: "Begin from zero",
       items: [
+        { text: "Installation", link: "/installation", since: "0.17" },
         { text: "Hello world", link: "/hello-zero" },
         { text: "Configs", link: "/configuration" },
         { text: "Logging", link: "/logging" },
