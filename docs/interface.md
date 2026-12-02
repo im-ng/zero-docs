@@ -148,4 +148,41 @@ configuration change. You set `PUBSUB_BACKEND`, `DB_DIALECT`, or call
 
 See [KV Store](/kv-store), [File Store](/file-store), [Using Pubsub](/pubsub) and
 [Using Postgres](/rest-handler) for the public-facing APIs built on these
-interfaces.
+interfaces. The exported names are listed on [Public API](/public-api).
+
+## Extending without a fork
+
+Yes — you can add a datasource, pub/sub backend, KV store, or file store without
+forking `zero`. Those four extension points are type-erased, so a new
+implementation can be registered at runtime without touching framework source:
+
+| Extension point | Interface | Register via |
+|---|---|---|
+| SQL datasource | `root.Datasource` (`datasourceInterface.Interface`) | `app.addSQL(name, ds)` or the built-in `DB_*` env wiring |
+| Pub/sub backend | `root.PubSub` (`pubsubInterface.Interface`) | `app.addPubSub(name, ps)` or `PUBSUB_BACKEND` |
+| KV store | `root.KVStore` (`kvstore.Interface`) | `app.addKVStore(name, backend, opts)` |
+| File store | `root.FileStore` (`filestore.Interface`) | `app.addFileStore(name, backend, opts)` |
+
+Implement the interface methods (they take a `*Context` and return `!T` /
+`!void`), build a vtable where the interface needs one, and register it. You
+never edit `src/app.zig` or `src/context.zig`.
+
+### What is frozen (for now)
+
+- The **interface method signatures** (`Datasource.exec/queryRow/queryRows/begin/commit/rollback`,
+  `PubSub.Publish/subscribe`, and so on) are the contract. Changing them is a
+  breaking change for every backend and every consumer.
+- The **`Context` surface** handlers receive is stable; adding a field is a
+  minor-version event.
+- Built-in middleware (auth, rate limiter, tracz, websocket) is not pluggable as
+  external modules yet — you compose it via `app.*` at startup, you don't drop
+  in a `.so`.
+
+### Versioning rule
+
+The four interface structs are part of the [public API](/public-api) and follow
+the same semver as `zero` itself: adding, removing, or retyping a method is a
+**major** bump and is called out in the [Upgrade policy](/public-api#upgrade-policy). Field additions to the
+`*Options` structs are **minor** (non-breaking). Until 1.0, the interface may
+still change between minor releases — pin the Zig version and the `zero` commit
+you build against.

@@ -43,11 +43,20 @@ fn onMessage(ctx: *zero.Context, frame: []const u8, _: ?*anyopaque) !void {
 Each client owns its own background thread, so the connection and reconnect logic never block request handling.
 
 ::: info TLS out of the box
-Use a `wss://` URL and TLS is handled for you automatically. No extra config. A `ws://` URL is plain text.
+Use a `wss://` URL and TLS is handled for you automatically. No extra config. 
+
+A `ws://` URL is plain text.
 :::
 
 ## Auth and connection tuning
 
-Pass `opts.auth` to attach outbound auth to the handshake, or resolve it from `SERVICE_<NAME>_*` env keys (the client name uppercased and sanitized, so `price-feed` becomes `SERVICE_PRICE_FEED_`). The same `oauth` / `basic` / `apiKey` modes and circuit-breaker keys used by [HTTP Services](/http-service#outbound-auth) apply here. A circuit breaker gates reconnection: when it opens, the client pauses reconnecting instead of hammering a dead downstream.
+Pass `opts.auth` to attach outbound auth to the handshake, or 
+resolve it from `SERVICE_<NAME>_*` env keys, means, 
+the client name uppercased and sanitized, 
+so `price-feed` becomes `SERVICE_PRICE_FEED_`. 
+
+The same `oauth` / `basic` / `apiKey` modes and circuit-breaker keys used by [HTTP Services](/http-service#outbound-auth) apply here. 
+
+A circuit breaker gates reconnection: when it opens, the client pauses reconnecting instead of hammering a dead downstream.
 
 See the runnable [`zero-ws-client`](https://github.com/im-ng/zero/tree/experimental/examples/zero-ws-client) example and the implementation in [`src/wsclient.zig`](https://github.com/im-ng/zero/tree/experimental/src/wsclient.zig).

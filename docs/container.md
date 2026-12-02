@@ -5,32 +5,53 @@
 ## Overview
 
 ```mermaid
-stateDiagram-v2
-    direction LR
-    state container {
+flowchart TB
+    App["zero.App"] --> Container["container — shared resources"]
+
+    subgraph core["Core"]
         direction TB
-        state externalService {
-            direction LR
-            httpClient
-            webSocketClient
-        }
+        cfg["config · log · metricz · otel"]
+        alloc["allocator · io · bootstrap"]
+        identity["authProvider · rbac"]
+    end
 
-        state dataSource {
-            direction LR
-            SQL
-            Redis
-            PubSub
-            KVStore
-            FileStore
-            AuthKeys
-            Config
-        }
+    subgraph data["Datasources"]
+        direction TB
+        sql["datasource · SQL · MySQL · SQLite · DuckDB · DuckGres · ClickHouse"]
+        special["NoSQL · Timeseries · Search · Graph"]
+    end
 
-        state internal {
-            metrics
-            logger
-        }
-    }
+    subgraph stores["Caches & stores"]
+        direction TB
+        redis["redis · rdz"]
+        kv["kvStores · defaultKV"]
+        files["fileStores · defaultFileStore · staticMounts"]
+    end
+
+    subgraph pubsub["Pub/Sub"]
+        direction TB
+        brokers["pubSub · mqtt · Kafka · Nats · Redis · Sqs · Gcp"]
+        named["pubSubBackends (named)"]
+    end
+
+    subgraph outbound["Outbound"]
+        direction TB
+        svc["services — HTTP clients"]
+        ws["wsClients — websocket clients"]
+    end
+
+    subgraph ops["Operations"]
+        direction TB
+        health["healthChecks · started"]
+        outbox["outbox_options"]
+    end
+
+    Container --> core
+    Container --> data
+    Container --> stores
+    Container --> pubsub
+    Container --> outbound
+    Container --> ops
 ```
 
 ## Access Workflow
@@ -39,17 +60,24 @@ The `context` holds a reference to the `container`. Through it, the context reac
 
 ```mermaid
 sequenceDiagram
-    Request->>Context: need to perform an action
-    Context-->>Container: Does resource exist?
-    Container-->>Context: Yep!
-    Context-->>Container: Access SQL/Redis/PubSub
-    Container-->>Data Source: Executes operations
-    Data Source-->>Container: Results
-    Container-->>Context: Return results/error
-    Context-->Request: Success/Failed
+    participant Handler
+    participant Ctx as zero.Context
+    participant Container
+    participant Backend as Backend (SQL / KV / PubSub)
+
+    Handler->>Ctx: ctx.SQL / ctx.KV / ctx.GetSQL(name)
+    Ctx->>Container: resolve default or named handle
+    Container-->>Ctx: datasource / store handle
+    Ctx->>Backend: exec / query / set / publish
+    Backend-->>Ctx: results
+    Ctx-->>Handler: value or error
 ```
 
-`PubSub` covers Kafka, MQTT, and NATS. `KVStore` (Redis / NATS KV / memory / SQLite) and `FileStore` (local / ftp / sftp) are the unified key-value and blob backends. Register them with `app.addKVStore(...)` and `app.addFileStore(...)` (see [KV Store](/kv-store) and [File Store](/file-store)).
+`pubSub` covers Kafka, MQTT, NATS, Redis, AWS SQS and GCP Pub/Sub. `KVStore`
+(Redis / NATS KV / memory / SQLite) and `FileStore` (local / S3 / GCS / Supabase
+Storage; FTP and SFTP are deferred) are the unified key-value and blob backends.
+Register them with `app.addKVStore(...)` and `app.addFileStore(...)` (see
+[KV Store](/kv-store) and [File Store](/file-store)).
 
 ## Health checks
 
@@ -80,7 +108,7 @@ fn myDepCheck(c: *zero.container) anyerror!void {
 ```
 
 The handler receives the `*container`, so it can reach any registered resource
-(`c.SQL`, `c.kv`, `c.pubsub`, …) to validate it.
+(`c.SQL`, `c.redis`, `c.pubSub`, `c.kvStores`, …) to validate it.
 
 From 0.5.4, a background thread runs these checks and publishes a snapshot. The
 health endpoint reads the last published result instead of probing on every

@@ -23,7 +23,7 @@ AUTH_KEYS=encoded-values
 
 ## HTTP Basic Auth
 
-HTTP Basic Auth is a built-in HTTP method. The client sends a username and password in the `Authorization` header. It encodes `username:password` as Base64 and prefixes it with `Basic `.
+HTTP Basic Auth is a built-in HTTP method. The client sends a username and password in the `Authorization` header. It encodes `username:password` as Base64 and prefixes it with `Basic `
 
 `zero` has a built-in Basic auth validator that protects your endpoints.
 
@@ -217,9 +217,11 @@ AUTH_REFRESH_INTERVAL=10  #in seconds
 ### Audience and issuer enforcement
 
 Set `OAUTH_AUDIENCE` and/or `OAUTH_ISSUER` to tighten validation. When set,
-`zero` rejects JWTs whose `aud` / `iss` claims don't match. Leave them unset and
-existing deployments are unaffected. The checks only run when the value is
-present.
+`zero` rejects JWTs whose `aud` / `iss` claims don't match. 
+
+Leave them unset and existing deployments are unaffected. 
+
+The checks only run when the value is present.
 
 ::: code-group
 
@@ -241,15 +243,18 @@ podman run -p 127.0.0.1:9990:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOO
 ### Service-to-service OAuth (Keycloak)
 
 `zero` validates inbound OAuth tokens by fetching the JWKS from `AUTH_JWKS_URL`
-and checking `exp` / `nbf` / `aud` / `iss` against the claims. Point
-`AUTH_JWKS_URL` at your Keycloak realm's JWKS endpoint and the keys are refreshed
-on a cron (`AUTH_REFRESH_INTERVAL`). From `v0.5.3` the first refresh happens
-**eagerly at startup**, so tokens validate on the very first request instead of
-waiting for the first cron tick.
+and checking `exp` / `nbf` / `aud` / `iss` against the claims. 
+
+Point `AUTH_JWKS_URL` at your Keycloak realm's JWKS endpoint and the keys are refreshed
+on a cron (`AUTH_REFRESH_INTERVAL`). 
+
+From `v0.5.3` the first refresh happens **eagerly at startup**, so tokens validate on the 
+very first request instead of waiting for the first cron tick.
 
 Keycloak tokens omit `nbf` and `jti`, and the claim fields are now optional, so
-those tokens validate without a `TokenInvalidClaims` error. Set `OAUTH_AUDIENCE`
-and `OAUTH_ISSUER` to pin the expected values.
+those tokens validate without a `TokenInvalidClaims` error. 
+
+Set `OAUTH_AUDIENCE` and `OAUTH_ISSUER` to pin the expected values.
 
 To make **outbound** calls to another service, see the service OAuth client-credentials
 flow in [Http Services](/http-service#outbound-auth).
@@ -328,7 +333,9 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Inplcm8tZnJhbWV3b3JrLWFwcC0xIn0.eyJp
 
 ## RBAC
 
-Role-Based Access Control (RBAC) restricts routes to specific roles after auth. The `rbac` middleware runs after auth and reads the caller's role from the verified JWT `role` claim.
+Role-Based Access Control (RBAC) restricts routes to specific roles after auth. 
+
+The `rbac` middleware runs after auth and reads the caller's role from the verified JWT `role` claim.
 
 Behavior (per `src/mw/rbac.zig`):
 
@@ -341,7 +348,10 @@ Behavior (per `src/mw/rbac.zig`):
 
 ### Config-driven rules
 
-RBAC is config-driven only. Load rules by calling `app.rbacFromEnv()` in `main` (reads `RBAC_CONFIG`), or from a JSON file via `app.rbacFromJsonFile(path)`. `app.rbacFromEnv()` accepts **only** the endpoint-rule JSON format below.
+RBAC is config-driven only. Load rules by calling `app.rbacFromEnv()` in 
+`main` (reads `RBAC_CONFIG`), or from a JSON file via `app.rbacFromJsonFile(path)`. 
+
+`app.rbacFromEnv()` accepts **only** the endpoint-rule JSON format below.
 
 `RBAC_CONFIG` is a single endpoint-rule object or an array of them:
 

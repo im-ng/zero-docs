@@ -66,8 +66,7 @@ REMOTE_LOG_REFRESH_INTERVAL=30
 The remote endpoint must return the level as JSON (a `zero` service serves this
 at `GET /remote.log.service?id=<uuid>` and returns the `level` field):
 
-```mermaid
-json
+```json
 {
   "id": "service-uuid",
   "level": "debug"

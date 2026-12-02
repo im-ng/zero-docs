@@ -73,10 +73,7 @@ const utils = zero.utils;
 pub const std_options: std.Options = .{ .logFn = zero.logger.custom };
 
 pub fn main(init: std.process.Init) !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-
-    const app = try zero.App.new(arena.allocator(), init.io, init.environ_map);
+    const app = try zero.App.new(init.gpa, init.io, init.environ_map);
     try app.get("/json", jsonResponse);
     try app.run();
 }
@@ -123,17 +120,16 @@ Everything else, databases, queues, auth, tracing, is opt-in through `.env`.
 
 ## Install the `zero` CLI
 
-Prefer a prebuilt binary over building from source? The installer fetches the latest `zero` release for your platform and drops it in `/usr/local/bin`:
+Prefer a prebuilt binary over building from source? The installer downloads the
+release tarball, verifies its SHA-256 checksum, and installs `zero` to
+`/usr/local/bin`:
 
 ```bash
-curl -fsSL https://im-ng.github.io/zero/install.sh | sh
-# pin a version:
-sh install.sh v0.5.3
-# preview without downloading:
-ZERO_DRY_RUN=1 sh install.sh
+curl -fsSL https://zerofmk.in/install.sh | sh
 ```
 
-It detects your OS/arch (Linux/macOS, x86_64/aarch64), verifies the download against a SHA-256 checksum, and strips the macOS quarantine flag. The prebuilt binary dynamically links `librdkafka` and OpenSSL. Install them first (`apt install librdkafka-dev libssl-dev` on Linux, `brew install rdkafka openssl` on macOS). DuckDB is only needed for the `zero migrator` subcommand.
+See [Installation](/installation) for version pinning, manual downloads,
+supported targets, prerequisites and troubleshooting.
 
 ## Run the official examples
 
@@ -165,24 +161,32 @@ It targets zero-allocation hot paths while keeping development ergonomic.
 
 ## What's included
 
-- `.env` based configuration to boot the app
+- `.env` based configuration to boot the app, with per-environment overrides
 - Drop-in support for well-known technologies
-  - `Postgres` / `SQLite` / `DuckDB`: seed data on startup, manage migrations with ease
-  - NoSQL through `Cassandra`
-  - Timeseries `InfluxDB`
-  - Search through `Solr`
-  - KV Store: `Redis`, `NATS KV`, `Memory`, `SQLite`
-  - Cache: `Redis` (with `nats_kv` / `sqlite` / `memory` backends)
-  - Pub/Sub: `MQTT`, `NATS`, `Kafka`
-  - File Store: `Local`, `S3`, `FTP`, `SFTP`
-  - `Authentication`: OAuth, API Key, Basic, Role-Based Access Control (RBAC)
+  - **SQL**: `Postgres`, `SQLite`, `DuckDB`, `ClickHouse`, `MySQL`, `Supabase` —
+    seed data on startup and schema migrations
+  - **NoSQL**: `Cassandra`, `Couchbase`, `MongoDB`, `ArangoDB`
+  - **Time-series**: `InfluxDB`, `OpenTSDB`
+  - **Search**: `Solr`, `Meilisearch`
+  - **Graph**: `Dgraph`
+  - **KV Store**: `Redis`, `NATS KV`, `Memory`, `SQLite`
+  - **Cache**: `Redis`, `NATS KV`, `SQLite`, `Memory`
+  - **Pub/Sub**: `Kafka`, `MQTT`, `NATS`, `Redis`, `AWS SQS`, `GCP Pub/Sub`
+  - **File Store**: `Local`, `S3` (and S3-compatible stores), `GCS`, `Supabase Storage`
+  - **Authentication**: OAuth, API Key, Basic, Role-Based Access Control (RBAC)
 - REST standard out of the box, including Auto CRUD resource handlers
 - GraphQL-over-HTTP and Protobuf-over-HTTP
-- Structured logging with remote log-level hot reload
+- Liveness, health and startup probes with downstream service checks and
+  background health snapshots
+- Structured logging with JSON output, custom timezones and remote log-level hot reload
+- Application metrics, distributed tracing, and OpenTelemetry traces and logs over OTLP
 - Scheduled tasks (cron), one-off or repeating
-- Rate limiter middleware (IP / header / custom-key modes)
-- Websockets & HTMX CRUD
+- Rate limiter middleware (IP / header / custom key, distributed Redis mode,
+  trusted proxies)
+- Outbound HTTP client with auth, retries and circuit breakers
+- Websockets (server and client) & HTMX CRUD
 - Swagger / OpenAPI rendering
-- Application metrics and distributed tracing for observability
+- Graceful shutdown with a bounded drain, plus panic recovery
+- CLI apps and the `zero` CLI
 
 The full capability matrix is on [Feature Parity](/parity).

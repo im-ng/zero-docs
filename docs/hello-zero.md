@@ -134,14 +134,9 @@ pub const std_options: std.Options = .{
 };
 
 pub fn main(init: std.process.Init) !void {
-    var arena_instance = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena_instance.deinit();
-
-    const allocator = arena_instance.allocator();
-
     // create zero App
     // internally zero loads container with configured services attached
-    const app: *App = try App.new(allocator, init.io, init.environ_map);
+    const app: *App = try App.new(init.gpa, init.io, init.environ_map);
 
     // register our first route on app
     try app.get("/json", jsonResponse);

@@ -11,50 +11,60 @@ It is highly recommended to use the `ctx` allocator whenever you can. It's tied 
 ### Accessible methods
 
 ```mermaid
-stateDiagram-v2
-    direction LR
-    request --> zero.Context
-    state  zero.Context {
-      direction LR
-      ctx.get()
-      ctx.post()
-      ctx.delete()
-      ctx.patch()
-      ctx.info()
-      ctx.debug()
-      ctx.error()
-      ctx.bind()
-      ctx.param()
-      ctx.getAuth()
-      ctx.json()
-      ctx.KV()
-      ctx.GetKVStore()
-      ctx.FileStore()
-      ctx.GetFileStore()
-      ctx.bindProto()
-      ctx.protobuf()
-      ctx.redirect()
-    }
-    zero.Context --> request
+flowchart LR
+    request([incoming request]) --> ctx["zero.Context"]
+
+    subgraph req["Request"]
+        direction TB
+        body["bind(T) · bindProto(T)"]
+        params["param(name) · Param(name)"]
+        identity["getAuthClaims() · getAuthKey() · getUsername()"]
+    end
+
+    subgraph res["Response"]
+        direction TB
+        format["json(data) · protobuf(data) · xml(body)"]
+        gql["graphql(...)"]
+        redirect["redirect(url) · redirectWith(status, url)"]
+    end
+
+    subgraph obs["Logging & tracing"]
+        direction TB
+        logs["debug() · info() · warn() · err() · fatal()"]
+        spans["trace() · span() · startChildSpan() · endSpan()"]
+    end
+
+    subgraph resources["Resources"]
+        direction TB
+        defaults["ctx.SQL · ctx.KV · ctx.FileStore · ctx.pubsub"]
+        named["GetSQL · GetKVStore · GetFileStore · GetPubSub · getService"]
+        files["GetFile · File · GetFileFromStore · SaveFileToStore"]
+        pubsub["getPublisher() · getSubscriber()"]
+    end
+
+    ctx --> req
+    ctx --> res
+    ctx --> obs
+    ctx --> resources
 ```
 
 ## Overview
 
 ```mermaid
-stateDiagram-v2
-    direction LR
-    state context {
-        direction TB
-        request
-        response
-        state container {
-            dataSources
-        }
-        wsClient --> container
-        httpClient --> container
-        metrics --> container
-        logger --> container
-    }
+flowchart TB
+    other["cron tick / pub/sub message / CLI command"] --> ctx["zero.Context"]
+
+    ctx --> request["request: ?*httpz.Request"]
+    ctx --> response["response: *httpz.Response"]
+    ctx --> arena["allocator: per-request arena"]
+    ctx --> container["container: shared resources"]
+
+    container --> sql["SQL datasources"]
+    container --> kv["KV stores / Redis"]
+    container --> files["File stores"]
+    container --> pubsub["Pub/Sub backends"]
+    container --> services["Outbound HTTP services"]
+    container --> telemetry["Logger / metrics / OpenTelemetry"]
 ```
 
 ## Access Workflow
@@ -63,14 +73,23 @@ Internally, the `context` holds a reference to the `container`. It uses that ref
 
 ```mermaid
 sequenceDiagram
-    Request->>Http Server: need to perform an action
-    Http Server-->>Handler: Create new request and response
-    Handler-->>Context: Create ctx with request, response and container
-    Context-->>Container: Check resource availability
-    Context-->>Container: Perform operations
-    Container-->>Context: Resutls
-    Context-->>Handler: response with status
-    Handler-->>Request: response are written and closes the connection
+    participant Client
+    participant Server as HTTP server
+    participant Handler
+    participant Ctx as zero.Context
+    participant Container
+
+    Client->>Server: HTTP request
+    Server->>Handler: route match (request + response)
+    Handler->>Ctx: init with request, response and container
+    Ctx->>Container: resolve resource (SQL / KV / pubsub ...)
+    Container-->>Ctx: handle
+    Ctx->>Container: perform operations
+    Container-->>Ctx: results
+    Ctx-->>Handler: status + body via responder
+    Handler-->>Server: return
+    Ctx->>Ctx: cleanup() frees the request arena
+    Server-->>Client: response written, connection closed
 ```
 
 ## Methods explanation
@@ -150,4 +169,4 @@ ctx.redirectWith(std.http.Status.moved_permanently, "https://example.com/new");
 
 `redirect()` issues a `302` redirect; `redirectWith(status, url)` issues an explicit status (see [Rate Limiter & Request Helpers](/rate-limiter)).
 
-The [PubSub](/pubsub) client is reachable through `ctx.pubsub` (and `ctx.NATS` / `ctx.Kakfa` / `ctx.MQ` for broker-specific access); the inbound message arrives on `ctx.message`.
+The [PubSub](/pubsub) client is reachable through `ctx.pubsub` (and `ctx.NATS` / `ctx.KF` / `ctx.MQ` for broker-specific access); the inbound message arrives on `ctx.message`.

@@ -9,15 +9,21 @@
 
 
 ```mermaid
-stateDiagram-v2
-    direction TB
-    state zero-fmk {
-        state App {
-            Container
-            Context
-        }
+flowchart TB
+    App["zero.App"]
+    Config["config (.env)"]
+    Container["container — shared resources"]
+    Routes["HTTP routes"]
+    Workers["cron / pub/sub hooks"]
+    Context["zero.Context — per request, tick or message"]
 
-    }
+    App --> Config
+    App --> Container
+    App --> Routes
+    App --> Workers
+    Routes --> Context
+    Workers --> Context
+    Context --> Container
 ```
 
 
@@ -32,50 +38,35 @@ stateDiagram-v2
 ## `App` key accessible methods
 
 ```mermaid
-stateDiagram-v2
-    direction TB
-    app.new() --> appLifeCycle
-    appLifeCycle --> app.run()
-    state  appLifeCycle {
-      direction LR
-      app.addMigration()
-      app.runMigrations()
-      app.get()
-      app.post()
-      app.onStartup()
-      app.addCronjob()
-      app.addHttpService()
-      app.addSubscription()
-      app.graphql()
-      app.addRestHandlers()
-      app.addKVStore()
-      app.addFileStore()
-      app.addPubSubSubscription()
-    }
-    appLifeCycle --> app.shutdown()
+flowchart LR
+    New["App.new() / newCmd()"]
+
+    subgraph registration["Register before run()"]
+        direction TB
+        routes["get / post / put / patch / delete / query"]
+        apis["graphql() · addRestHandlers() · addStaticFiles()"]
+        data["addMigration() · addSQL() · addKVStore() · addFileStore() · addPubSub()"]
+        hooks["onStartup() · addCronJob() · addHealthCheck()"]
+        subs["addSubscription() · addPubSubSubscription() · Kafka/NATS/Redis variants"]
+        services["addHttpService() · addWebsocket() · addWebsocketClient()"]
+    end
+
+    Run["run()"]
+    Shutdown["SIGINT / SIGTERM → drain → exit"]
+
+    New --> registration --> Run --> Shutdown
 ```
 
 ## App Lifecyle
 
 ```mermaid
-stateDiagram-v2
-    direction TB
-    Initialize: App Initialization app.new() 
-    Config: Load configurations from environment
-    Migrations: Register data model migrations
-    Warmup: Add any warmup steps for app
-    Routes: Add Http routes to be handled
-    Run: Start the app to serve requests
-    Process: Process incoming requests
-    Shutdown: Gracefully shutdown system
-
-    Initialize --> Config
-    Config --> Migrations
-    Migrations --> Warmup
-    Warmup --> Routes
-    Routes --> Run
-    Run --> Process
-    Process --> Shutdown
+flowchart LR
+    A["App.new()<br/>allocate app + container"] --> B["config loaded from .env"]
+    B --> C["register migrations, stores,<br/>routes, cron and hooks"]
+    C --> D["app.runMigrations()<br/>(explicit call)"]
+    D --> E["app.run()<br/>HTTP server + workers"]
+    E --> F["requests / cron / pub/sub<br/>→ zero.Context"]
+    F --> G["SIGINT / SIGTERM<br/>stop accepting, drain, exit"]
 ```
 
 ## Methods explanation
@@ -119,13 +110,13 @@ try app.addSubscription(pubSubTopic, subscribeHandler);
 `addSubscription()` lets the app subscribe to a `pubsub` topic and act when messages arrive.
 
 ```zig
-try app.onStatup(prepareCache);
+try app.onStartup(prepareCache);
 ```
 
 `onStartup` runs any setup the app needs before serving requests. Examples are warming up the cache or taking backups.
 
 ```zig
-try app.addHttpService("external-service", "service-url");
+try app.addHttpService("external-service", "service-url", .{});
 ```
 
 `addHttpService()` lets you register an external HTTP/HTTPS service for the app's lifetime. It makes service-to-service calls possible with minimal code.
@@ -158,7 +149,7 @@ try app.addKVStore("cache", .memory, .{});
 try app.addFileStore("uploads", .local, .{ .root = "./data/uploads" });
 ```
 
-`addFileStore()` registers a named [File store](/file-store) backend (`.local` / `.ftp` / `.sftp`). The `local` backend auto-registers as the default `ctx.FileStore` when `FILE_STORE_ROOT` is set.
+`addFileStore()` registers a named [File store](/file-store) backend (`.local` / `.s3` / `.gcs` / `.supabase`; `.ftp` and `.sftp` are deferred). The `local` backend auto-registers as the default `ctx.FileStore` when `FILE_STORE_ROOT` is set.
 
 ```zig
 try app.addPubSubSubscription("subject", handler);

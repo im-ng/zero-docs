@@ -1,7 +1,8 @@
 # Cassandra
 
-`zero` reaches **Cassandra** through the type-erased `ctx.NoSQL` handle. Cassandra
-is a wide-column store built for high write throughput and horizontal scale.
+`zero` reaches **Cassandra** through the type-erased `ctx.NoSQL` handle. 
+
+Cassandra is a wide-column store built for high write throughput and horizontal scale.
 
 This page focuses on the **wire protocol**: how `zero` actually talks to
 Cassandra, and what that means for the API you write against.
@@ -34,8 +35,10 @@ podman run -d \
 ## The wire protocol
 
 `zero` ships a **pure-Zig Cassandra client** — no C driver, no Java, no extra
-dependency. It speaks the **Apache Cassandra native binary CQL protocol, version
-4** directly over `std.Io.net`:
+dependency. 
+
+It speaks the **Apache Cassandra native binary CQL protocol, version 4** directly 
+over `std.Io.net`:
 
 - **STARTUP / AUTH handshake** — `zero` announces `CQL_VERSION=3.0.0`, and when
   credentials are set it runs the SASL-style `AUTH_RESPONSE` handshake
@@ -97,13 +100,18 @@ CASSANDRA_TLS_KEY_FILE=
 `if (ctx.NoSQL) |n| { ... } else { notConfigured }`.
 
 ::: info TLS out of the box
-Cassandra supports TLS on the CQL connection. Set `CASSANDRA_TLS_ENABLED=true`; with `CASSANDRA_TLS_VERIFY=true` the server certificate is verified against `CASSANDRA_TLS_CA`. For mutual TLS, also set `CASSANDRA_TLS_CERT_FILE` / `CASSANDRA_TLS_KEY_FILE`. On macOS, the TLS client links OpenSSL. `brew install openssl` if the linker can't find it.
+Cassandra supports TLS on the CQL connection. Set `CASSANDRA_TLS_ENABLED=true`; 
+with `CASSANDRA_TLS_VERIFY=true` the server certificate is verified against `CASSANDRA_TLS_CA`. 
+
+For mutual TLS, also set `CASSANDRA_TLS_CERT_FILE` / `CASSANDRA_TLS_KEY_FILE`. 
+
+On macOS, the TLS client links OpenSSL. `brew install openssl` if the linker can't find it.
 :::
 
 ## API
 
 The `NoSQL` handle works like `ctx.SQL`, but every verb now takes a **full CQL
-statement** — you build the query, and `zero` sends it verbatim.
+statement**, you build the query, and `zero` sends it verbatim.
 
 ```zig
 // Insert or update a row (result discarded).
@@ -121,8 +129,10 @@ const raw = try ctx.NoSQL.query(ctx, "SELECT id, data FROM users LIMIT 50");
 
 Returned `[]const u8` slices are allocated on the request allocator. Free them
 with `defer ctx.allocator.free(slice)` if you keep the reference past the call.
-Otherwise `zero` frees them when the handler ends. Use
-`ctx.NoSQL.lastError()` to read the last failure as text (available for
+
+Otherwise `zero` frees them when the handler ends. 
+
+Use `ctx.NoSQL.lastError()` to read the last failure as text (available for
 Cassandra, Couchbase, and MongoDB backends).
 
 ## Example handler

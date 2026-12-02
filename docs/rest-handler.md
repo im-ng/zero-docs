@@ -30,12 +30,32 @@ We'll connect to a database and pull up the container we need as follows:
 
 ```bash [postgres container]
 ❯ podman pull docker.io/library/postgres:17-alpine3.21
-❯ podman run -d --name pg17 -e POSTGRES_USER=user1 -e POSTGRES_PASSWORD=password1 -v podman:/var/lib/postgresql/data -p 5432:5432 postgres:17-alpine3.21
+❯ podman run -d --name pg17 \
+    -e POSTGRES_USER=user1 \
+    -e POSTGRES_PASSWORD=password1 \
+    -v podman:/var/lib/postgresql/data \
+    -p 5432:5432 \
+    postgres:17-alpine3.21
+```
 
-For a TLS-enabled instance, use the `-tls` image and turn SSL on:
+```bash [postgres tls image]
+FROM postgres:17-alpine3.21
 
-```bash
-podman run -d \
+# Copy certificates into the image
+COPY server.crt /var/lib/postgresql/certs/
+COPY server.key /var/lib/postgresql/certs/
+
+USER root
+RUN chown -R postgres:postgres /var/lib/postgresql/certs/
+RUN chmod 600 /var/lib/postgresql/certs/server.key
+
+USER postgres
+```
+
+```bash[postgres tls]
+## For a TLS-enabled instance, use the `-tls` image and turn SSL on:
+❯ podman build -t postgres:17-alpine3.21-tls -f postgres-tls.Dockerfile .
+❯ podman run -d \
   --name pg-tls \
   -e POSTGRES_USER=user1 \
   -e POSTGRES_PASSWORD=password1 \
@@ -45,8 +65,6 @@ podman run -d \
   -c ssl_cert_file=/var/lib/postgresql/certs/server.crt \
   -c ssl_key_file=/var/lib/postgresql/certs/server.key
 ```
-```
-
 :::
 
 2. Create new database and tables.
@@ -63,7 +81,6 @@ CREATE TABLE users(
 
 INSERT INTO users(name) values ('anu');
 ```
-
 :::
 
 _Please bear with this step to try things out manually in the database this one time._
@@ -109,12 +126,7 @@ pub const std_options: std.Options = .{
 };
 
 pub fn main(init: std.process.Init) !void {
-    var arean = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arean.deinit();
-
-    const allocator = arean.allocator();
-
-    const app = try App.new(allocator, init.io, init.environ_map);
+    const app = try App.new(init.gpa, init.io, init.environ_map);
 
     try app.get("/db", dbResponse);
 

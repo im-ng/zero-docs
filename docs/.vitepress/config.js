@@ -43,9 +43,11 @@ const zig017Sidebar = [
     {
       text: "Begin from zero",
       items: [
+        { text: "Installation", link: "/installation", since: "0.17" },
         { text: "Hello world", link: "/hello-zero" },
         { text: "Configs", link: "/configuration" },
         { text: "Logging", link: "/logging" },
+        { text: "Dynamic Config", link: "/dynamic-config", since: "0.17" },
         { text: "Observability", link: "/observability" },
         { text: "CLI Apps", link: "/cli" },
         { text: "Zero CLI", link: "/cli-reference" },
@@ -69,6 +71,8 @@ const zig017Sidebar = [
       {
         text: "Using NoSQL",
         items: [
+          { text: "Cassandra", link: "/cassandra" },
+          { text: "MongoDB", link: "/mongodb" },
           { text: "Couchbase", link: "/couchbase" },
           { text: "ArangoDB", link: "/arangodb" },
         ],
@@ -130,13 +134,6 @@ const zig017Sidebar = [
       { text: "Supabase", link: "/supabase" },
       { text: "Auto CRUD", link: "/auto-crud" },
       { text: "Rate Limiter", link: "/rate-limiter" },
-    ],
-  },
-  {
-    text: "Experimental",
-    items: [
-      { text: "Cassandra", link: "/cassandra" },
-      { text: "MongoDB", link: "/mongodb" },
       { text: "OpenTelemetry", link: "/experimental" },
     ],
   },
@@ -147,6 +144,9 @@ const zig017Sidebar = [
           { text: "Container", link: "/container" },
           { text: "Context", link: "/context" },
           { text: "Interface", link: "/interface" },
+          { text: "Public API", link: "/public-api", since: "0.17" },
+          { text: "Error Handling", link: "/error-handling", since: "0.17" },
+          { text: "TLS & Reverse Proxy", link: "/tls", since: "0.17" },
           { text: "Testing", link: "/testing" },
           { text: "Benchmark", link: "/benchmark" },
           { text: "Resilience", link: "/resilience" },
@@ -159,15 +159,19 @@ const zig017Sidebar = [
 
 // zig 0.16 — frozen snapshot of the 0.5.3 docs, served under /0.16/.
 function prefixLinks(items) {
-  return items.map((item) => {
-    if (item.link)
-      return {
-        ...item,
-        link: item.link === "/" ? "/0.16/" : "/0.16" + item.link,
-      };
-    if (item.items) return { ...item, items: prefixLinks(item.items) };
-    return item;
-  });
+  // `since` marks pages introduced after the 0.16 snapshot. They have no
+  // /0.16/ counterpart, so keep them out of the frozen locale's sidebar.
+  return items
+    .filter((item) => !item.since || item.since === "0.16")
+    .map((item) => {
+      if (item.link)
+        return {
+          ...item,
+          link: item.link === "/" ? "/0.16/" : "/0.16" + item.link,
+        };
+      if (item.items) return { ...item, items: prefixLinks(item.items) };
+      return item;
+    });
 }
 const zig016Sidebar = prefixLinks(zig017Sidebar);
 
@@ -385,6 +389,11 @@ export default withMermaid(
     theme: "base",
     themeVariables: {
       fontFamily: "IBM Plex Sans, sans-serif",
+      fontSize: "18px",
+      labelFontSize: "18px",
+      actorFontSize: "18px",
+      messageFontSize: "18px",
+      noteFontSize: "17px",
       primaryColor: "#efe6d4",
       primaryTextColor: "#1b1916",
       primaryBorderColor: "#d98324",
@@ -398,6 +407,17 @@ export default withMermaid(
       clusterBkg: "#e8dcc4",
       clusterBorder: "#8a8071",
       edgeLabelBackground: "#f5efe3",
+    },
+    flowchart: {
+      nodeSpacing: 40,
+      rankSpacing: 55,
+      padding: 14,
+    },
+    sequence: {
+      actorMargin: 60,
+      messageMargin: 40,
+      diagramMarginX: 24,
+      diagramMarginY: 16,
     },
   }
 );

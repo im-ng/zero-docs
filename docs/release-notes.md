@@ -1,7 +1,8 @@
 # Release Notes
 
-A running log of what shipped in each `zero` release, newest first. The planned
-work lives on the [Roadmap](/timeline) page.
+A running log of what shipped in each `zero` release, newest first. 
+
+The planned work lives on the [Roadmap](/timeline) page.
 
 ::: tip
 These pages track `main` and Zig 0.17. Use the version menu at the top to read
@@ -19,9 +20,9 @@ the frozen Zig 0.16 docs. Pin a tagged release in your own project. The
 
 ## 0.5.4 (unreleased)
 
-Zero 0.5.4 is the **Zig 0.17** line. It starts from 0.5.3 and moves the framework
-and every example onto Zig 0.17.0. It also hardens security, makes startup fail
-fast, and promotes OpenTelemetry out of experimental.
+Zero 0.5.4 is the **Zig 0.17** line. 
+
+It starts from 0.5.3 and moves the framework and every example onto Zig 0.17.0. It also hardens security, makes startup fail fast, and promotes OpenTelemetry out of experimental.
 
 This section tracks the [`experimental-0.17`](https://github.com/im-ng/zero/tree/experimental-0.17)
 branch. It covers every change from the `v0.5.3` tag up to the 0.5.4 release tag.
@@ -30,15 +31,27 @@ branch. It covers every change from the `v0.5.3` tag up to the 0.5.4 release tag
 
 Read these first. They can change how your app builds or behaves.
 
-- **Zig 0.17.0 is required.** `build.zig.zon` sets `minimum_zig_version = "0.17.0"`. Zig 0.16 will not build this line.
-- **Rewrite the run step in `build.zig`.** Replace `if (b.args) |args| run_cmd.addArgs(args);` with `run_cmd.addPassthruArgs();`. A protobuf step becomes `gen_proto.dependOn(protoc_step.step);`. See [Hello world](/hello-zero).
-- **Dependencies moved to 0.17-ready forks.** httpz, dotenv, zul, okredis, mqttz, nats, protobuf (5 → 7), and regexp changed. The `jwt` dependency is now `zig_jwt`.
-- **API keys stored in KV must contain the token.** A key under `auth:apikey:<token>` whose stored value is anything else is now rejected. Metadata-only values break.
-- **Five-field cron schedules changed.** They now mean minute, hour, day, month, weekday and run at second 0. Use six fields when you meant every second.
-- **Message slices are short-lived.** The per-message arena is freed when the hook returns. Copy `m.payload` if you need it later.
-- **Custom pub/sub backends need a new argument.** The `publish` vtable method takes `key: ?[]const u8`. `Publish(subject, payload)` still works from app code.
-- **`HEALTH_CHECK_TIMEOUT_MS` is gone.** The key is no longer read. Health checks use the snapshot interval instead.
-- **Vault values live in the config map.** Code that reads `std.process.environ` directly won't see them. Use `config.get*()`.
+- **Zig 0.17.0 is required.** 
+  - `build.zig.zon` sets `minimum_zig_version = "0.17.0"`. 
+  - Zig 0.16 will not build this line.
+- **Rewrite the run step in `build.zig`.** 
+  - Replace `if (b.args) |args| run_cmd.addArgs(args);` with `run_cmd.addPassthruArgs();`. 
+  - A protobuf step becomes `gen_proto.dependOn(protoc_step.step);`. See [Hello world](/hello-zero).
+- **Dependencies moved to 0.17-ready forks.** 
+  - httpz, dotenv, zul, okredis, mqttz, nats, protobuf (5 → 7), and regexp changed. 
+  - The `jwt` dependency is now `zig_jwt`.
+- **API keys stored in KV must contain the token.** 
+  - A key under `auth:apikey:<token>` whose stored value is anything else is now rejected. Metadata-only values break.
+- **Five-field cron schedules changed.** 
+  - They now mean minute, hour, day, month, weekday and run at second 0. Use six fields when you meant every second.
+- **Message slices are short-lived.** 
+  - The per-message arena is freed when the hook returns. Copy `m.payload` if you need it later.
+- **Custom pub/sub backends need a new argument.** 
+  - The `publish` vtable method takes `key: ?[]const u8`. `Publish(subject, payload)` still works from app code.
+- **`HEALTH_CHECK_TIMEOUT_MS` is gone.** 
+  - The key is no longer read. Health checks use the snapshot interval instead.
+- **Vault values live in the config map.** 
+  - Code that reads `std.process.environ` directly won't see them. Use `config.get*()`.
 
 ### Zig 0.17 migration
 
@@ -78,7 +91,7 @@ Read these first. They can change how your app builds or behaves.
 - **`RATE_LIMIT_TRUSTED_PROXIES` is wired up.** List the proxy IPs or CIDRs allowed to set `X-Forwarded-For`. An empty list means never trust it. See [Rate Limiter](/rate-limiter).
 - **Cron schedules are validated.** Schedules need exactly five or six fields. A zero step and inverted ranges are rejected.
 
-### Architecture additions
+### Architecture additions (Experimental)
 
 - **Named SQL and pub/sub handles.** `app.addSQL(name, ds)`, `app.addPubSub(name, ps)`, `ctx.GetSQL(name)`, and `ctx.GetPubSub(name)` are additive. `ctx.SQL` and `ctx.pubsub` still point at the default, registered under `"default"`. See [Architecture](/architecture#named-sql-and-pubsub-handles).
 - **`addOutbox` is available as a preview.** `app.addOutbox(.{ ... })` registers a poll job that publishes pending rows from an outbox table. It needs a SQL datasource and a pub/sub backend. Check the branch before using it; see the caveat below.
@@ -97,14 +110,12 @@ Read these first. They can change how your app builds or behaves.
 These are places where the changelog disagrees with the code. Check the branch before you rely on them.
 
 - **Kafka TLS is not on by default.** `KAFKA_SECURITY_PROTOCOL` still defaults to `PLAINTEXT`. `KAFKA_TLS_INSECURE_SKIP_VERIFY` changed from `true` to `false`, and the code passes it to `enable.ssl.certificate.verification`. So verification is now off by default, even though the changelog says otherwise. Set the keys explicitly.
-- **The 0.5.4 release file is missing.** `CHANGELOG.md` links `RELEASE_NOTES_0.5.4.md`, but that file is not in the branch.
 - **`addOutbox` won't build when an app registers it.** The poll path in `src/outbox.zig` has three problems:
   - `ctx.SQL.queryRows(OutboxRow, sel, args)` leaves out the `ctx` argument. The method needs `queryRows(self, ctx, Type, stmt, args)`.
   - `pubsub.PublishRetrying(topic, payload, opts)` leaves out the `io` argument. The method needs `PublishRetrying(self, io, subject, payload, opts)` because backoff sleeps need an I/O handle.
   - `queryRows` and `exec` both take `comptime stmt`, but the outbox builds `sel`, `ddl`, and `upd` at runtime with `std.fmt.allocPrint`. Zig won't accept a runtime slice in a comptime parameter.
 
   The framework still builds, because Zig analyzes those function bodies only when the outbox cron hook is used. Treat `addOutbox` as preview until the poll path is rewritten.
-- **The v0.5.4 Dockerfile still pins Zig 0.16.0** in `examples/zero-basic/Dockerfile.multi-stage`, and the Helm chart now reports `appVersion: 1.0.0`.
 
 ## 0.5.3 (2026-10-24)
 

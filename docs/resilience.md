@@ -88,3 +88,25 @@ REQUIRED_CONFIG_KEYS=DB_HOST,DB_NAME
 ```
 
 If any listed key is unset or empty, the app exits at startup with `error.MissingRequiredConfig` (opt-in; empty by default).
+
+## Graceful shutdown
+
+`zero` shuts down on `SIGINT` or `SIGTERM` with a bounded drain:
+
+1. **Stop accepting new work.** The HTTP server stops accepting new connections
+   as soon as the signal arrives.
+2. **Drain in-flight requests.** Requests already being processed get up to
+   `SHUTDOWN_DRAIN_TIMEOUT_MS` to finish (default `10000` ms). No new requests
+   are accepted during this window.
+3. **Force close at the cutoff.** After the timeout the server is torn down and
+   any request still in flight is cut, so shutdown can never hang.
+
+::: warning Known limitation
+Worker-side keep-alive connection draining is **not** implemented in the bundled
+httpz fork. Idle keep-alive connections are closed at teardown rather than
+gracefully flushed. The bounded drain exists specifically so a slow or
+disconnected client can't hang shutdown.
+:::
+
+The key is listed in [Configuration](/configuration); the drain is implemented
+in `App.run` (see [Container](/container) for the shutdown sequence).

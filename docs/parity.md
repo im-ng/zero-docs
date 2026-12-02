@@ -1,7 +1,8 @@
 # Feature Parity
 
-`zero` ships the features below. You wire them through config instead of writing
-the boilerplate yourself.
+`zero` ships the features below. 
+
+You wire them through config instead of writing the boilerplate yourself.
 
 ::: tip
 This page tracks the Zig 0.17 / 0.5.4 line. Use the version menu for older

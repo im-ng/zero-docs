@@ -3,8 +3,9 @@
 This page shows how to build `zero` and its examples for different targets and CPU
 baselines, plus how to debug when something goes wrong.
 
-All commands assume you're using the **Zig 0.17.0** toolchain (`zero` sets
-`minimum_zig_version = "0.17.0"`).
+All commands assume you're using the **Zig 0.17.0** toolchain 
+
+(`zero` sets `minimum_zig_version = "0.17.0"`).
 
 ## Build modes
 

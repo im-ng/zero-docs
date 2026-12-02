@@ -39,7 +39,11 @@ PUT    /users/:id    # update (re-selects and returns the row)
 DELETE /users/:id    # delete (204-style {deleted: n})
 ```
 
-The generated SQL is emitted for **Postgres** (`$N` placeholders), **SQLite** (`?`), **DuckDB**, and **ClickHouse**. It's dispatched at runtime based on `ctx.SQL.dialect`, so the same struct works against any of those backends. You pick the backend with `DB_DIALECT` or `DUCKDB_PATH`.
+The generated SQL is emitted for **Postgres** (`$N` placeholders), **SQLite** (`?`), **DuckDB**, and **ClickHouse**. 
+
+It's dispatched at runtime based on `ctx.SQL.dialect`, so the same struct works against any of those backends. 
+
+You pick the backend with `DB_DIALECT` or `DUCKDB_PATH`.
 
 ## Rules
 
@@ -49,6 +53,10 @@ The generated SQL is emitted for **Postgres** (`$N` placeholders), **SQLite** (`
 
 - Struct **field names map to column names exactly** (the `pgz` mapper is reused), so name your columns to match. `POST`/`PUT` bind the request JSON into the struct.
 
-- On create, the primary key comes from the request body (you supply it). On get, update, and delete, it comes from the `:id` path param.
+- On create, the primary key comes from the request body (you supply it). 
 
-Auto CRUD does not create the table. Run your migration (or `ctx.SQL.exec`) first. The `examples/zero-autocrud` demo shows this with a `/init` handler.
+- On get, update, and delete, it comes from the `:id` path param.
+
+Auto CRUD does not create the table. Run your migration (or `ctx.SQL.exec`) first. 
+
+The `examples/zero-autocrud` demo shows this with a `/init` handler.

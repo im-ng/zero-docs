@@ -16,8 +16,7 @@ When `REMOTE_LOG_URL` is configured, `zero` registers an outbound HTTP client
 and a cron job that fetches the level and every `REMOTE_LOG_REFRESH_INTERVAL` seconds
 (default 30) and applies it in-process.
 
-```mermaid
-json
+```json
 {
   "id": "service-uuid",
   "level": "debug"
