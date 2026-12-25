@@ -2,7 +2,8 @@
   <section class="cta" id="start">
     <div class="container cta-inner">
       <span class="mascot cta-mascot" aria-hidden="true">
-        <img src="/zero-logo.svg" alt="" width="96" height="96" />
+        <img class="mascot-light" src="/zero-logo-light.svg" alt="" width="96" height="127" />
+        <img class="mascot-dark" src="/zero-logo-dark.svg" alt="" width="96" height="127" />
       </span>
       <span class="eyebrow">ready when you are</span>
       <h2>Start building in Zig.</h2>

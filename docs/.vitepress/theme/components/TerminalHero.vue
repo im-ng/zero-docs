@@ -52,10 +52,18 @@
         </div>
         <span class="mascot hero-mascot"
           ><img
-            src="/zero-logo.svg"
+            class="mascot-light"
+            src="/zero-logo-light.svg"
             alt=""
             width="124"
-            height="157"
+            height="164"
+            decoding="async"
+          /><img
+            class="mascot-dark"
+            src="/zero-logo-dark.svg"
+            alt=""
+            width="124"
+            height="164"
             decoding="async"
         /></span>
       </div>

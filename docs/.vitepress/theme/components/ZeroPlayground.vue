@@ -203,7 +203,7 @@
 
           <img
             v-if="allOn"
-            src="/zero-logo.svg"
+            src="/zero-logo-dark.svg"
             alt=""
             class="pg-mascot"
             aria-hidden="true"

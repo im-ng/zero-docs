@@ -136,6 +136,8 @@ supported targets, prerequisites and troubleshooting.
 The framework ships complete, runnable example apps in its
 [`examples/`](https://github.com/im-ng/zero/tree/main/examples) directory:
 
+- **`zero-hello-sqlite`** — the Hello world app plus `GET /notes` and `POST /notes` stored in one `./data/hello.db` file. It runs `cd zero/examples/zero-hello-sqlite && zig build run` and needs no database server.
+
 - **`zero-basic`** — a full HTTP microservice with REST, Postgres/SQLite, Redis, GraphQL and observability. It ships a multi-stage `Dockerfile.multi-stage` ready for Kubernetes.
 
 - **`zero-cli`** — a command-line app built on `App.newCmd` / `app.runCmd` (see
