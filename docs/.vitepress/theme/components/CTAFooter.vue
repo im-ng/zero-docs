@@ -28,7 +28,7 @@
     <footer class="site-foot">
       <div class="container foot-grid">
         <span class="foot-brand">zero<span class="dot">.</span></span>
-        <span class="foot-meta mono">Apache-2.0 · {{ zigVersion }} · built with VitePress</span>
+        <span class="foot-meta mono">Apache-2.0 · zero {{ zeroVersion }} · {{ zigVersion }} · built with VitePress</span>
         <span class="foot-links">
           <a href="https://zerofmk.in" target="_blank" rel="noopener">docs</a>
           <a href="https://github.com/im-ng/zero" target="_blank" rel="noopener">github</a>
@@ -49,6 +49,12 @@ const zigVersion = computed(() => {
   if (path.startsWith("/0.16")) return "zig 0.16.0";
   if (path.startsWith("/0.15.2")) return "zig 0.15.2";
   return "zig 0.17.0";
+});
+const zeroVersion = computed(() => {
+  const path = route.path;
+  if (path.startsWith("/0.16")) return "v0.5.3";
+  if (path.startsWith("/0.15.2")) return "v0.0.3";
+  return "v0.5.5-rc1";
 });
 
 const cmd = "zig fetch --save https://github.com/im-ng/zero/archive/refs/heads/main.zip";

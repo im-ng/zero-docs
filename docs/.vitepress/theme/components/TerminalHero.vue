@@ -146,7 +146,7 @@ const versionLabel = computed(() => {
   const path = route.path;
   if (path.startsWith("/0.16")) return "zig 0.16 · v0.5.3";
   if (path.startsWith("/0.15.2")) return "zig 0.15.2 · v0.0.3";
-  return "zig 0.17 · v0.5.4 · latest";
+  return "zig 0.17 · v0.5.5-rc1 · latest";
 });
 
 interface Seg {

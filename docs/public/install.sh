@@ -4,7 +4,7 @@
 #
 # Usage:
 #   curl -fsSL https://zerofmk.in/install.sh | sh
-#   sh install.sh [VERSION]           # e.g. sh install.sh v0.5.4
+#   sh install.sh [VERSION]           # e.g. sh install.sh v0.5.5-rc1
 #   ZERO_DRY_RUN=1 sh install.sh      # print actions without downloading
 #
 # Notes:
@@ -67,7 +67,7 @@ if [ -z "$VERSION" ]; then
   VERSION="$(printf '%s' "$RESP" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
   if [ -z "$VERSION" ]; then
     echo "error: could not determine latest version;" >&2
-    echo "       pass a version explicitly, e.g. sh install.sh v0.5.4" >&2
+    echo "       pass a version explicitly, e.g. sh install.sh v0.5.5-rc1" >&2
     exit 1
   fi
 fi
@@ -99,10 +99,18 @@ echo "  target:  $TARGET"
 echo "  version: $VERSION"
 
 echo "downloading $ARCHIVE_URL"
-curl -fsSL "$ARCHIVE_URL" -o "$TMP/$ARCHIVE"
+if ! curl -fsSL "$ARCHIVE_URL" -o "$TMP/$ARCHIVE"; then
+  echo "error: could not download $ARCHIVE_URL" >&2
+  echo "       release $VERSION may not have prebuilt binaries yet." >&2
+  echo "       try another tag, e.g. sh install.sh v0.5.4" >&2
+  exit 1
+fi
 
 echo "downloading $SUM_URL"
-curl -fsSL "$SUM_URL" -o "$TMP/$SUM"
+if ! curl -fsSL "$SUM_URL" -o "$TMP/$SUM"; then
+  echo "error: could not download $SUM_URL" >&2
+  exit 1
+fi
 
 # --- verify checksum --------------------------------------------------------
 echo "verifying checksum"
@@ -147,7 +155,7 @@ if "$DEST" --version >/dev/null 2>&1; then
   echo "installed: $("$DEST" --version 2>/dev/null || echo "$BIN_NAME")"
 else
   echo "warning: '$DEST --version' failed to run." >&2
-  echo "  The release build may need OpenSSL (libssl/libcrypto):" >&2
+  echo "  Older release builds may need OpenSSL (libssl/libcrypto):" >&2
   echo "  apt install libssl-dev    # Debian/Ubuntu" >&2
 fi
 echo "done."

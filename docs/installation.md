@@ -21,6 +21,15 @@ platform together with its `.sha256` file, verifies the checksum, and installs
 the binary to `/usr/local/bin/zero`. It uses `sudo` when that directory isn't
 writable.
 
+::: tip 0.5.5-rc1 is a release candidate
+The newest tag is [`v0.5.5-rc1`](https://github.com/im-ng/zero/releases/tag/v0.5.5-rc1).
+The installer picks it up automatically. To pin it explicitly, pass the tag:
+`sh install.sh v0.5.5-rc1`. If a candidate's archives are not published yet,
+pin the previous release with `sh install.sh v0.5.4` or
+[build from source](#build-from-source). See the
+[Release Notes](/release-notes) for the 0.5.5-rc1 changes and upgrade checklist.
+:::
+
 Review the script first, or preview what it would do:
 
 ```bash
@@ -31,13 +40,13 @@ ZERO_DRY_RUN=1 sh install.sh
 To pin a specific release, download the script and pass the tag:
 
 ```bash
-sh install.sh v0.5.4
+sh install.sh v0.5.5-rc1
 ```
 
 ## What the installer does
 
 1. Checks for `curl` and detects the OS/architecture via `uname`.
-2. Reads the latest tag from the GitHub Releases API, unless you pass one.
+2. Reads the latest tag from the GitHub Releases API (release candidates included), unless you pass one.
 3. Downloads `zero-<target>.tar.gz` and `zero-<target>.tar.gz.sha256`.
 4. Compares the SHA-256 hash of the archive with the checksum file.
 5. Extracts `zero`, makes it executable, and moves it to `/usr/local/bin`.
@@ -51,18 +60,20 @@ exits with a clear message on macOS; build from source instead (see
 
 ## Release assets
 
-The latest release is [v0.5.4](https://github.com/im-ng/zero/releases/tag/v0.5.4).
-Each target has an archive and a `.sha256` checksum file; the release also
-carries a CycloneDX SBOM.
+The current release candidate is
+[v0.5.5-rc1](https://github.com/im-ng/zero/releases/tag/v0.5.5-rc1). Each target
+has an archive and a `.sha256` checksum file; the release also carries a
+CycloneDX SBOM.
 
 | Target | Archive | Checksum |
 |---|---|---|
-| `x86_64-linux` | [zero-x86_64-linux.tar.gz](https://github.com/im-ng/zero/releases/download/v0.5.4/zero-x86_64-linux.tar.gz) | [.sha256](https://github.com/im-ng/zero/releases/download/v0.5.4/zero-x86_64-linux.tar.gz.sha256) |
-| `aarch64-linux` | [zero-aarch64-linux.tar.gz](https://github.com/im-ng/zero/releases/download/v0.5.4/zero-aarch64-linux.tar.gz) | [.sha256](https://github.com/im-ng/zero/releases/download/v0.5.4/zero-aarch64-linux.tar.gz.sha256) |
+| `x86_64-linux` | [zero-x86_64-linux.tar.gz](https://github.com/im-ng/zero/releases/download/v0.5.5-rc1/zero-x86_64-linux.tar.gz) | [.sha256](https://github.com/im-ng/zero/releases/download/v0.5.5-rc1/zero-x86_64-linux.tar.gz.sha256) |
+| `aarch64-linux` | [zero-aarch64-linux.tar.gz](https://github.com/im-ng/zero/releases/download/v0.5.5-rc1/zero-aarch64-linux.tar.gz) | [.sha256](https://github.com/im-ng/zero/releases/download/v0.5.5-rc1/zero-aarch64-linux.tar.gz.sha256) |
 
-SBOM: [final-sbom.json](https://github.com/im-ng/zero/releases/download/v0.5.4/final-sbom.json).
-For newer releases, start from [Releases](https://github.com/im-ng/zero/releases/latest)
-and substitute the tag and target in the URLs above.
+SBOM: [final-sbom.json](https://github.com/im-ng/zero/releases/download/v0.5.5-rc1/final-sbom.json).
+For other releases, start from [Releases](https://github.com/im-ng/zero/releases)
+and substitute the tag and target in the URLs above. The previous stable
+release is [v0.5.4](https://github.com/im-ng/zero/releases/tag/v0.5.4).
 
 ## Manual install
 
@@ -71,7 +82,7 @@ Download and verify the assets yourself, then place the binary on your `PATH`:
 ::: code-group
 
 ```bash [Linux]
-VERSION=v0.5.4
+VERSION=v0.5.5-rc1                  # or v0.5.4 for the previous stable
 TARGET=x86_64-linux                 # or aarch64-linux
 BASE="https://github.com/im-ng/zero/releases/download/$VERSION"
 
@@ -106,9 +117,10 @@ hash directly (as above) avoids depending on the filename.
 - `curl` and `tar` for the installer; `sha256sum` (Linux) or `shasum` (macOS)
   for verification.
 - `sudo` access if `/usr/local/bin` is not writable by your user.
-- OpenSSL (`libssl`/`libcrypto`) if `zero --version` reports a missing shared
-  library: `apt install libssl-dev` on Debian/Ubuntu, `brew install openssl` on
-  macOS.
+- From `v0.5.5-rc1` the prebuilt `zero` CLI links libc only, so it needs no
+  OpenSSL runtime. Older binaries (up to `v0.5.4`) need `libssl`/`libcrypto` if
+  `zero --version` reports a missing shared library: `apt install libssl-dev` on
+  Debian/Ubuntu, `brew install openssl` on macOS.
 - Release binaries are built with `-Dkafka=false -Dduckdb=false`, so Kafka and
   DuckDB backends are not included. Build from source if you need them.
 
