@@ -2,7 +2,7 @@
 
 `zero` ships complete, runnable apps in its
 [`examples/`](https://github.com/im-ng/zero/tree/main/examples) directory on
-GitHub. They track the 0.5.4 line on Zig 0.17. They're the fastest way to see
+GitHub. They track the 0.5.5-rc1 line on Zig 0.17. They're the fastest way to see
 `zero` wired up for real. Copy one to use as your starting point.
 
 Every example below is a self-contained app. Clone the repo and run any of them:

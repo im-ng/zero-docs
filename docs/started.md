@@ -18,8 +18,11 @@ zig fetch --save https://github.com/im-ng/zero/archive/refs/heads/main.zip
 ```
 
 ::: tip
-`main` tracks the 0.5.4 line on Zig 0.17. To pin a release, use a tag such as
-`refs/tags/v0.5.3.zip`. That one targets Zig 0.16, so install Zig 0.16 for it.
+`main` tracks the 0.5.5-rc1 line on Zig 0.17. To pin a release, use a tag such as
+`refs/tags/v0.5.5-rc1.zip` (or `refs/tags/v0.5.4.zip` for the previous stable).
+Older tags such as `refs/tags/v0.5.3.zip` target Zig 0.16, so install Zig 0.16
+for them. The [Release Notes](/release-notes) list the 0.5.5-rc1 breaking
+changes.
 :::
 
 ### 2. Wire up the dependency
@@ -127,6 +130,9 @@ release tarball, verifies its SHA-256 checksum, and installs `zero` to
 ```bash
 curl -fsSL https://zerofmk.in/install.sh | sh
 ```
+
+To install the current candidate explicitly, pin its tag:
+`sh install.sh v0.5.5-rc1`.
 
 See [Installation](/installation) for version pinning, manual downloads,
 supported targets, prerequisites and troubleshooting.

@@ -1,7 +1,8 @@
 # Public API
 
 ::: tip API freeze target
-The public surface below is the freeze target for **0.5.5**. After 0.5.5,
+The public surface below is the freeze target for **0.5.5** (current candidate:
+`v0.5.5-rc1`). After 0.5.5,
 `zero` follows [SemVer](https://semver.org): any breaking change to a name
 listed here requires a **two-release deprecation window** (`@deprecated` alias
 kept, removal in the following minor). Additions and non-breaking fixes are
