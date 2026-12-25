@@ -15,6 +15,18 @@ zig build run            # boots the demo (port varies per example)
 
 ## Reference apps
 
+### zero-hello-sqlite
+
+The smallest persistent follow-up to [Hello world](/hello-zero). `/json` is the
+same fixed reply. `GET /notes` and `POST /notes` store rows in one
+`./data/hello.db` file, so a note survives a restart. No database server is
+involved.
+
+```bash
+cd zero/examples/zero-hello-sqlite
+zig build run
+```
+
 ### zero-basic
 
 A full HTTP microservice that runs `zero`'s main paths: REST handlers,

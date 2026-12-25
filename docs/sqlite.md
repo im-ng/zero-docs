@@ -6,6 +6,8 @@ import { ImgComparisonSlider } from '@img-comparison-slider/vue';
 
 `zero` ships with built-in support for **SQLite**. SQLite is a local file, not a server or container. That makes it the fastest way to wire a real database into your app.
 
+New to zero? [`zero-hello-sqlite`](https://github.com/im-ng/zero/tree/main/examples/zero-hello-sqlite) takes the [Hello world](/hello-zero) app from a fixed reply to a persistent `/notes` table in `./data/hello.db`.
+
 The `ctx.SQL` interface you use for Postgres also drives SQLite. `zero` picks the right backend from `DB_DIALECT`.
 
 ```bash
@@ -142,7 +144,7 @@ zero/examples/zero-sqlite on main via ↯ v0.17.0
 
 _Use this slider to compare the server status and the handler response._
 
-This is just a start. The full CRUD lifecycle, insert with `?` placeholders, `ctx.SQL.lastInsertRowID()`, and `ctx.SQL.rowsAffected(), is in the [`zero-sqlite`](https://github.com/im-ng/zero/tree/experimental/examples/zero-sqlite) example. See [HTMX](./htmx-crud.md) for more.
+This is just a start. The minimal next step from Hello world is [`zero-hello-sqlite`](https://github.com/im-ng/zero/tree/main/examples/zero-hello-sqlite): it keeps `/json` and adds persistent `GET /notes` and `POST /notes`. The full CRUD lifecycle, insert with `?` placeholders, `ctx.SQL.lastInsertRowID()`, and `ctx.SQL.rowsAffected()`, is in the [`zero-sqlite`](https://github.com/im-ng/zero/tree/main/examples/zero-sqlite) example. See [HTMX](./htmx-crud.md) for more.
 
 ## Transactions
 

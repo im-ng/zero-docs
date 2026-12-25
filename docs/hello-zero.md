@@ -235,6 +235,32 @@ received shutdown signal
 
 :::
 
+## Next step: persist the reply
+
+`/json` returns a fixed reply, so every restart starts clean. When you add
+mutable data, don't keep it in a global in-memory list. The HTTP workers run
+concurrently, so that list would need a lock.
+
+[`zero-hello-sqlite`](https://github.com/im-ng/zero/tree/main/examples/zero-hello-sqlite)
+keeps `/json` and adds two routes:
+
+- `GET /notes` lists notes from `./data/hello.db`.
+- `POST /notes` inserts a note from `{"text":"..."}`.
+
+It runs with one config block:
+
+```bash [configs/.env]
+DB_DIALECT=sqlite
+SQLITE_PATH=./data/hello.db
+SQLITE_CREATE=true
+SQLITE_WRITE=true
+```
+
+Post a note, stop the server, start it again, and read the list. The note is
+still there. The pool defaults to 4 connections. Writable connections enable
+WAL and a 5-second busy timeout on their own. See [SQLite](/sqlite) for the
+details.
+
 ## Recommendation
 
 We recommend using the `ctx` allocator whenever you can. It's tied to the request life-cycle, so `zero` frees the memory for you. That prevents leaks.

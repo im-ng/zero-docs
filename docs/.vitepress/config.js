@@ -11,7 +11,9 @@ const shared = {
   description:
     "A simple and opinionated microservice web framework written in Zig",
   head: [
-    ["link", { rel: "icon", href: "/favicon.ico" }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
+    ["link", { rel: "icon", href: "/favicon.ico", sizes: "any" }],
+    ["link", { rel: "apple-touch-icon", href: "/apple-touch-icon.png" }],
     ["link", { rel: "stylesheet", href: "/fonts/fonts.css" }],
     ["meta", { name: "theme-color", content: "#f5efe3" }],
     ["meta", { name: "theme-color", content: "#100e0b", media: "(prefers-color-scheme: dark)" }],
@@ -28,7 +30,7 @@ const shared = {
   themeConfig: {
     appearance: true,
     title: "   ",
-    logo: "/zero-logo.svg",
+    logo: { light: "/zero-logo-light.svg", dark: "/zero-logo-dark.svg", alt: "zero" },
     socialLinks: [{ icon: "github", link: "https://github.com/im-ng/zero" }],
   },
 };

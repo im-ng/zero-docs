@@ -1,6 +1,6 @@
 # Release Notes
 
-A running log of what shipped in each `zero` release, newest first. 
+A running log of what shipped in each `zero` release, newest first.
 
 The planned work lives on the [Roadmap](/timeline) page.
 
@@ -12,15 +12,178 @@ the frozen Zig 0.16 docs. Pin a tagged release in your own project. The
 
 ## Release & Zig support
 
-| Release | Zig toolchain |
-| --- | --- |
-| up to `0.0.3` | Zig 0.15.2 |
-| up to `0.5.3` | Zig 0.16.0 |
-| `0.5.4` (unreleased) and newer | Zig 0.17.0 |
+| Release           | Zig toolchain |
+| ----------------- | ------------- |
+| up to `0.0.3`     | Zig 0.15.2    |
+| up to `0.5.3`     | Zig 0.16.0    |
+| `0.5.4` and newer | Zig 0.17.0    |
 
-## 0.5.4 (unreleased)
+## 0.5.5-rc1 (2026-12-24)
 
-Zero 0.5.4 is the **Zig 0.17** line. 
+Zero 0.5.5-rc1 is a release candidate for the 0.5.5 line. It requires Zig
+0.17.0. These notes cover every change since `v0.5.4`.
+
+### Before you upgrade
+
+Read this section first. It lists changes that can break a build or change
+runtime behavior.
+
+#### Public methods use camelCase
+
+The public API now uses camelCase on `Context`, `App` and the pub/sub
+interface. The old names are removed. No alias exists. Update all call sites
+before you upgrade.
+
+| Type | Old name | New name |
+| --- | --- | --- |
+| `Context` | `Param` | `cliParam` |
+| `Context` | `Logger` | `logger` |
+| `Context` | `File` | `file` |
+| `Context` | `GetKVStore` | `getKVStore` |
+| `Context` | `GetFileStore` | `getFileStore` |
+| `Context` | `GetSQL` | `getSQL` |
+| `Context` | `GetPubSub` | `getPubSub` |
+| `Context` | `GetFile` | `getFile` |
+| `Context` | `GetFileFromStore` | `getFileFromStore` |
+| `Context` | `SaveFileToStore` | `saveFileToStore` |
+| `Context` | `DeleteFileFromStore` | `deleteFileFromStore` |
+| `App` | `SubCommand` | `subCommand` |
+| `App` | `Metric` | `metric` |
+| Pub/sub interface | `Publish` | `publish` |
+| Pub/sub interface | `PublishWithKey` | `publishWithKey` |
+| Pub/sub interface | `PublishRetrying` | `publishRetrying` |
+
+`Context` replaces the `pubsub` field with `PubSub`. The handle is always
+present. When no backend is configured, `publish` and `subscribe` return
+`error.PubSubNotConfigured`. The raw clients `MQ`, `KF` and `NATS` are `null`
+when their backend is not configured.
+
+#### `ctx.SQL` needs a backend
+
+`Dialect` now has a `none` value. When the app has no SQL backend, every
+failable `ctx.SQL` call returns `error.SQLNotConfigured`. This replaces a read
+from undefined memory.
+
+`lastInsertRowID()` and `rowsAffected()` cannot return an error. They panic
+when `ctx.SQL` has no backend. An exhaustive `switch` on `ctx.SQL.dialect` must
+handle `.none`.
+
+#### The `.env` parser has new limits
+
+The framework now parses `.env` files in `src/config.zig` and does not use
+`dotenv`. The parser has these limits:
+
+- The file size is capped at 1 MiB.
+- `${VAR}` expansion is not supported.
+- Multiline quoted values are not supported.
+- The `export` prefix is not supported.
+
+A key already in the process environment wins over the default `.env` file.
+The per-environment override file, such as `configs/.dev.env`, still replaces
+existing values.
+
+#### Module re-exports are removed
+
+`zero.dotenv`, `zero.regexp`, `zero.scheduler` and `zero.cronJob` are removed.
+`zero.cronz` now points to `src/cronAdapter.zig`. `zero.tick` now aliases
+`cronz.DateTime`.
+
+#### The metrics listener binds all interfaces by default
+
+The standalone `/metrics` listener now binds all interfaces. The new
+`METRICS_BIND` setting accepts `all` or `localhost`. The default is `all`, so
+Prometheus can scrape the pod or service IP.
+
+Set `METRICS_BIND=localhost` to keep the listener private to the pod. An
+invalid value fails startup with `error.InvalidMetricsBind`.
+
+### Release build and deployment
+
+- **The prebuilt binary uses libc only.** The `zero` binary has its own root
+  module at `src/cli_main.zig`. It contains only the migrator CLI and links
+  libc only. It does not link OpenSSL, librdkafka or a datasource.
+- **Portable release binaries.** The release build sets
+  `-Dtarget=<target> -Dcpu=baseline`. The v0.5.4 binaries used the runner CPU
+  and crashed with SIGILL on CPUs without AVX-512.
+- **Dependencies receive the target and optimize mode.** The build resolves
+  each vendored dependency for the requested target and optimize mode. Two
+  packages are exceptions. `protobuf` stays native because `opentelemetry`
+  also loads it with default arguments, and Zig 0.17 rejects two instances of
+  the package. `translate_c` is a build tool and must run on the host.
+- **Central build wiring.** `build.zig` contains orchestration only.
+  `build_common.zig` resolves the dependencies and applies one wiring set to
+  the `zero`, test, integration, validation and bench modules.
+- **Optional SQLite.** Set `-Dsqlite=false` to remove the SQLite module and
+  its native driver. The flag defaults to on. A configured SQLite dialect or
+  SQLite KV store returns `error.FeatureDisabled` when SQLite is disabled.
+  Examples pass the flag through.
+- **CI and release pipeline.** Actions are pinned to commit SHAs and the kcov
+  images to digests. Workflows use least-privilege `GITHUB_TOKEN` permissions.
+  The release workflow accepts a manual run for an existing tag. Release
+  artifacts receive Sigstore attestations. Verify them with
+  `gh attestation verify`. The repository adds the OpenSSF Scorecard workflow
+  and README badge. The SBOM job still attaches `final-sbom.json` to the
+  release.
+- **Container and chart assets.** The repository adds a multi-stage
+  `Dockerfile`, a CI toolchain image at `Dockerfiles/ci.Dockerfile`, and the
+  `charts/zero` Helm chart.
+
+### Runtime and datasource fixes
+
+- **Pub/sub handle safety.** `getPublisher()` and `getSubscriber()` return
+  `error.PubSubNotConfigured` when no backend exists. They no longer return an
+  invalid pointer.
+- **Auth accessor safety.** `getUsername()`, `getAuthClaims()` and `getAuthKey()`
+  return `null` when the request or header is missing.
+- **One context initializer.** `Context.init` and `Context.initCli` share
+  `initHandles`. `ctx.cliParam` reads an initialized map in HTTP handlers and
+  returns `null`. `ctx.provider` receives the container auth provider.
+- **Shared transaction teardown.** `ctx.SQL.rollback()` rolls back a DuckDB or
+  DuckGres transaction only when the same request opened it. Before, teardown
+  of any request could roll back another request's live transaction.
+- **Outbox fix.** The outbox passes `ctx.io` and `ctx.PubSub` to
+  `publishRetrying`. Its poll path returns `error.SQLNotConfigured` when no SQL
+  backend exists.
+- **Postgres placeholders.** Postgres translates `?` placeholders to `$1..$n`
+  for `pgz`. Queries that already use `$n` placeholders or have no placeholders
+  pass through.
+- **Redis pub/sub lifetime.** Redis pub/sub keeps the full reader and writer
+  wrappers in its struct. The interface copies detached from their parent and
+  panicked on the first `SUBSCRIBE` read. The reconnect-heal path reuses the
+  publish lock.
+- **Cron jobs.** Scheduling uses `im-ng/cronz` through `src/cronAdapter.zig`.
+  The adapter keeps `App.addCronJob`, a fresh context and child arena for each
+  run, retries with backoff, elapsed-time logs, and `current_job_name`.
+  `create_without_signals` leaves SIGINT and SIGTERM shutdown in `App.run`.
+- **API freeze gate.** `src/api_freeze_test.zig` pins every public name on
+  `Context` and `App`. A rename or removal fails the test. Update the frozen
+  list in the same change when you change the public API on purpose.
+- **Examples and SQLite.** `zero-gcs` and `zero-supabase` update their Zig
+  0.17 package fingerprints. `examples/zero-hello-sqlite` follows
+  [Hello world](/hello-zero): it keeps `/json` and adds `GET /notes` and
+  `POST /notes` in `./data/hello.db`, with the default 4-connection pool and
+  automatic WAL and busy timeout. SQLite frees the path sentinel after it opens
+  the pool. Startup hooks free the per-request SQL session for SQLite and
+  MySQL. `zero-sqlite` no longer sets `SQLITE_POOL_SIZE=1` or enables WAL and
+  `busy_timeout` by hand. See [SQLite](/sqlite).
+
+### Upgrade checklist
+
+1. Install Zig 0.17.0.
+2. Rename all old PascalCase API calls to the camelCase names in the table
+   above.
+3. Replace `ctx.pubsub` with `ctx.PubSub`.
+4. Add `.none` handling to every exhaustive `switch` on `ctx.SQL.dialect`.
+5. Check `.env` files for `${VAR}` expansion, multiline quotes and `export`
+   prefixes.
+6. Set `METRICS_BIND=localhost` where Prometheus scrapes through a sidecar
+   instead of the pod network.
+7. Rebuild custom examples with the target and optimize mode. Pass
+   `-Dsqlite=false` only when the app does not use SQLite.
+
+## 0.5.4 (2026-11-30)
+
+Zero 0.5.4 is the **Zig 0.17** line.
 
 It starts from 0.5.3 and moves the framework and every example onto Zig 0.17.0. It also hardens security, makes startup fail fast, and promotes OpenTelemetry out of experimental.
 
@@ -31,26 +194,26 @@ branch. It covers every change from the `v0.5.3` tag up to the 0.5.4 release tag
 
 Read these first. They can change how your app builds or behaves.
 
-- **Zig 0.17.0 is required.** 
-  - `build.zig.zon` sets `minimum_zig_version = "0.17.0"`. 
+- **Zig 0.17.0 is required.**
+  - `build.zig.zon` sets `minimum_zig_version = "0.17.0"`.
   - Zig 0.16 will not build this line.
-- **Rewrite the run step in `build.zig`.** 
-  - Replace `if (b.args) |args| run_cmd.addArgs(args);` with `run_cmd.addPassthruArgs();`. 
+- **Rewrite the run step in `build.zig`.**
+  - Replace `if (b.args) |args| run_cmd.addArgs(args);` with `run_cmd.addPassthruArgs();`.
   - A protobuf step becomes `gen_proto.dependOn(protoc_step.step);`. See [Hello world](/hello-zero).
-- **Dependencies moved to 0.17-ready forks.** 
-  - httpz, dotenv, zul, okredis, mqttz, nats, protobuf (5 → 7), and regexp changed. 
+- **Dependencies moved to 0.17-ready forks.**
+  - httpz, dotenv, zul, okredis, mqttz, nats, protobuf (5 → 7), and regexp changed.
   - The `jwt` dependency is now `zig_jwt`.
-- **API keys stored in KV must contain the token.** 
+- **API keys stored in KV must contain the token.**
   - A key under `auth:apikey:<token>` whose stored value is anything else is now rejected. Metadata-only values break.
-- **Five-field cron schedules changed.** 
+- **Five-field cron schedules changed.**
   - They now mean minute, hour, day, month, weekday and run at second 0. Use six fields when you meant every second.
-- **Message slices are short-lived.** 
+- **Message slices are short-lived.**
   - The per-message arena is freed when the hook returns. Copy `m.payload` if you need it later.
-- **Custom pub/sub backends need a new argument.** 
+- **Custom pub/sub backends need a new argument.**
   - The `publish` vtable method takes `key: ?[]const u8`. `Publish(subject, payload)` still works from app code.
-- **`HEALTH_CHECK_TIMEOUT_MS` is gone.** 
+- **`HEALTH_CHECK_TIMEOUT_MS` is gone.**
   - The key is no longer read. Health checks use the snapshot interval instead.
-- **Vault values live in the config map.** 
+- **Vault values live in the config map.**
   - Code that reads `std.process.environ` directly won't see them. Use `config.get*()`.
 
 ### Zig 0.17 migration
